@@ -11,7 +11,7 @@ func connectAsAPI(t *testing.T) *pgxpool.Pool {
 	t.Helper()
 	url := os.Getenv("DATABASE_URL")
 	if url == "" {
-		t.Fatal("DATABASE_URL is not set, see Check it in the README")
+		t.Fatal("DATABASE_URL is not set, run make test")
 	}
 	pool, err := Connect(t.Context(), url)
 	if err != nil {

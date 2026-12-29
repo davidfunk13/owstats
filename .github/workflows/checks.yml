@@ -24,14 +24,10 @@ jobs:
           version: v2.16.0
           working-directory: server
       - run: go mod tidy -diff
-      - run: |
-          sed "s/PASSWORD=$/PASSWORD=$(openssl rand -hex 16)/" .env.example > .env
-          docker compose up -d --wait
-          go run github.com/pressly/goose/v3/cmd/goose@v3.30.2 up
+      - run: sed "s/PASSWORD=$/PASSWORD=$(openssl rand -hex 16)/" .env.example > .env
         working-directory: .
-      - run: |
-          set -a; source ../.env; set +a
-          go test -race ./...
+      - run: make database migrate test
+        working-directory: .
       - run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
 
   web:

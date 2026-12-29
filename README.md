@@ -32,54 +32,48 @@ Open `.env` and pick two different passwords, using only letters, numbers and da
 | `POSTGRES_PASSWORD` | The database owner, `owstats_owner`. Full control. Used to set up and change the database, never by the API. |
 | `API_DATABASE_PASSWORD` | The API's own login, `owstats_api`. Limited: it cannot create tables or skip the row rules. |
 
-`DATABASE_URL` is the address the API connects to. The `GOOSE_` lines are for creating tables, as the owner. Both fill in the passwords by themselves, so leave them as they are.
+The two addresses below them fill in the passwords by themselves, so leave them as they are. The API is only given `DATABASE_URL`, and the migrations only `OWNER_DATABASE_URL`.
 
 Nothing starts until both passwords are set. Git ignores `.env`, so they stay out of the repo.
 
-Start the database on port 5433:
+Start the database and create the tables:
 
 ```sh
-docker compose up -d --wait
+make database
+make migrate
 ```
 
-`docker compose down` stops it and keeps the data. Add `--volumes` to wipe it. The passwords are set when the database is first created, so changing them later needs a wipe.
-
-Create the tables, and run this again whenever `database/migrations` gets a new file:
+Then start the API and the web page, each in its own terminal:
 
 ```sh
-go run github.com/pressly/goose/v3/cmd/goose@v3.30.2 up
+make api
 ```
 
-Swap `up` for `status` to see what has run, or `down` to undo the last one.
-
-Start the API on port 8000:
-
 ```sh
-cd server
-set -a; source ../.env; set +a
-go run ./cmd/api
-```
-
-In a second terminal, start the web page on port 3000:
-
-```sh
-cd web
-pnpm install
-pnpm dev
+make web
 ```
 
 Open http://localhost:3000. It should say "Server is up".
+
+| Command | What it does |
+|---|---|
+| `make database` | Starts Postgres on port 5433 |
+| `make migrate` | Runs the new files in `server/internal/migrations` |
+| `make rollback` | Undoes the last one |
+| `make api` | Starts the API on port 8000 |
+| `make web` | Installs packages and starts the page on port 3000 |
+| `make test` | Runs the server tests. The database must be running with its tables |
+
+`docker compose down` stops the database and keeps the data. Add `--volumes` to wipe it. The passwords are set when the database is first created, so changing them later needs a wipe.
 
 ## Check it
 
 `pnpm install` also turns on the commit check, which lints and type-checks the side you changed.
 
-The server tests need the database running with its tables, and `DATABASE_URL` set, as above.
-
 ```sh
+make test
 cd server
 golangci-lint run
-go test -race ./...
 ```
 
 ```sh
