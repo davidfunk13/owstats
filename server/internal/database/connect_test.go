@@ -3,18 +3,26 @@ package database
 import (
 	"os"
 	"testing"
+
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-func TestAPIUserCannotSkipRowRules(t *testing.T) {
+func connectAsAPI(t *testing.T) *pgxpool.Pool {
+	t.Helper()
 	url := os.Getenv("DATABASE_URL")
 	if url == "" {
-		t.Fatal("DATABASE_URL is not set, see Check it in the README")
+		t.Fatal("DATABASE_URL is not set, run make test")
 	}
 	pool, err := Connect(t.Context(), url)
 	if err != nil {
 		t.Fatalf("Connect: %v", err)
 	}
 	t.Cleanup(pool.Close)
+	return pool
+}
+
+func TestAPIUserCannotSkipRowRules(t *testing.T) {
+	pool := connectAsAPI(t)
 
 	var superuser, bypassesRowRules, createsTables bool
 	const query = `
