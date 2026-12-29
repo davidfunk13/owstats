@@ -27,6 +27,7 @@ jobs:
       - run: |
           sed "s/PASSWORD=$/PASSWORD=$(openssl rand -hex 16)/" .env.example > .env
           docker compose up -d --wait
+          go run github.com/pressly/goose/v3/cmd/goose@v3.30.2 up
         working-directory: .
       - run: |
           set -a; source ../.env; set +a
