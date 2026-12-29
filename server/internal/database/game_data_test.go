@@ -5,7 +5,7 @@ import "testing"
 func TestAPIUserOnlyReadsGameData(t *testing.T) {
 	pool := connectAsAPI(t)
 
-	for _, table := range []string{"heroes", "map_types", "maps", "submaps", "ranks", "ranked_modes"} {
+	for _, table := range []string{"sub_roles", "heroes", "map_types", "maps", "submaps", "ranks", "ranked_modes"} {
 		t.Run(table, func(t *testing.T) {
 			var reads, writes bool
 			const query = `
