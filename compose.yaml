@@ -1,0 +1,19 @@
+services:
+  postgres:
+    image: postgres:19.0-alpine
+    environment:
+      POSTGRES_DB: owstats
+      POSTGRES_USER: owstats_owner
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in .env, see the README}
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "--host", "127.0.0.1", "--username", "owstats_owner", "--dbname", "owstats"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  postgres:

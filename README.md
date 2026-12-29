@@ -8,6 +8,7 @@ Turns screenshots and recordings of your ranked Overwatch matches into stats, to
 
 - **API:** Go, standard library only
 - **Web:** React, TypeScript, Vite, TanStack Query
+- **Database:** Postgres 19, in Docker
 - **Tests:** Go `testing`, Vitest
 - **Linting and formatting:** golangci-lint, gofmt, ESLint, Prettier
 - **Checks on commit:** Lefthook
@@ -16,7 +17,23 @@ Turns screenshots and recordings of your ranked Overwatch matches into stats, to
 
 ## Run it
 
-You need Go 1.27, Node 24, pnpm and golangci-lint.
+You need Go 1.27, Node 24, pnpm, golangci-lint and Docker.
+
+Make your own settings file:
+
+```sh
+cp .env.example .env
+```
+
+Open `.env` and pick a database password. Nothing starts until it is set. Git ignores `.env`, so it stays out of the repo.
+
+Start the database on port 5433:
+
+```sh
+docker compose up -d --wait
+```
+
+`docker compose down` stops it and keeps the data. Add `--volumes` to wipe it.
 
 Start the API on port 8000:
 
