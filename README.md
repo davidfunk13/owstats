@@ -82,9 +82,9 @@ pnpm build
 
 ## Progress
 
-- [x] API with a health check
+- [x] API with a health check that covers the database
 - [x] Web page that shows whether the API is up
-- [ ] Database
+- [x] API connected to a database
 - [ ] Sign in with an email link
 - [ ] Game profiles
 - [ ] Read stats from screenshots

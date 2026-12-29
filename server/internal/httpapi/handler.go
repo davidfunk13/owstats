@@ -5,9 +5,9 @@ import (
 	"net/http"
 )
 
-func NewHandler(logger *slog.Logger) http.Handler {
+func NewHandler(logger *slog.Logger, database pinger) http.Handler {
 	mux := http.NewServeMux()
-	mux.Handle("GET /health", handle(logger, showHealth))
+	mux.Handle("GET /health", handle(logger, showHealth(database)))
 
 	return withUnmatched(mux, handle(logger, unmatched(mux)))
 }

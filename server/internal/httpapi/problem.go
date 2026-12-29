@@ -30,8 +30,10 @@ func handle(logger *slog.Logger, next handler) http.Handler {
 
 		var answer problem
 		if !errors.As(err, &answer) {
-			logger.ErrorContext(r.Context(), "request failed", "route", r.Pattern, "error", err)
 			answer = newProblem(http.StatusInternalServerError)
+		}
+		if answer.Status >= http.StatusInternalServerError {
+			logger.ErrorContext(r.Context(), "request failed", "route", r.Pattern, "error", err)
 		}
 		if errors.Is(err, errSend) {
 			return

@@ -64,7 +64,7 @@ func run(ctx context.Context, logger *slog.Logger) error {
 
 	server := &http.Server{
 		Addr:              net.JoinHostPort("", settings.port),
-		Handler:           httpapi.NewHandler(logger),
+		Handler:           httpapi.NewHandler(logger, pool),
 		ReadHeaderTimeout: readHeaderTimeout,
 		ReadTimeout:       readTimeout,
 		WriteTimeout:      writeTimeout,

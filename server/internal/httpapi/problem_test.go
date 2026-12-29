@@ -26,7 +26,7 @@ func TestUnmatchedRequestsGetAProblem(t *testing.T) {
 			request := httptest.NewRequestWithContext(t.Context(), tt.method, tt.path, nil)
 			response := httptest.NewRecorder()
 
-			NewHandler(slog.New(slog.DiscardHandler)).ServeHTTP(response, request)
+			NewHandler(slog.New(slog.DiscardHandler), fakeDatabase{}).ServeHTTP(response, request)
 
 			checkProblem(t, response, tt.want)
 			if got := response.Header().Get("Allow"); got != tt.allow {
