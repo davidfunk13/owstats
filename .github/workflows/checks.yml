@@ -24,7 +24,13 @@ jobs:
           version: v2.16.0
           working-directory: server
       - run: go mod tidy -diff
-      - run: go test -race ./...
+      - run: |
+          sed "s/PASSWORD=$/PASSWORD=$(openssl rand -hex 16)/" .env.example > .env
+          docker compose up -d --wait
+        working-directory: .
+      - run: |
+          set -a; source ../.env; set +a
+          go test -race ./...
       - run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
 
   web:

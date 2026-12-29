@@ -3,6 +3,7 @@ package main
 import (
 	"cmp"
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net"
@@ -12,6 +13,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/davidfunk13/owstats/server/internal/database"
 	"github.com/davidfunk13/owstats/server/internal/httpapi"
 )
 
@@ -24,23 +26,45 @@ const (
 	shutdownTimeout   = 10 * time.Second
 )
 
+type config struct {
+	port        string
+	databaseURL string
+}
+
 func main() {
 	logger := slog.New(slog.NewTextHandler(os.Stdout, nil))
-	port := cmp.Or(os.Getenv("PORT"), defaultPort)
-
-	if err := run(context.Background(), logger, port); err != nil {
+	if err := run(context.Background(), logger); err != nil {
 		logger.Error("api stopped", "error", err)
 		os.Exit(1)
 	}
 }
 
-func run(ctx context.Context, logger *slog.Logger, port string) error {
+func readConfig() (config, error) {
+	databaseURL := os.Getenv("DATABASE_URL")
+	if databaseURL == "" {
+		return config{}, errors.New("DATABASE_URL is not set")
+	}
+	return config{port: cmp.Or(os.Getenv("PORT"), defaultPort), databaseURL: databaseURL}, nil
+}
+
+func run(ctx context.Context, logger *slog.Logger) error {
+	settings, err := readConfig()
+	if err != nil {
+		return err
+	}
+
 	ctx, stop := signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
+	pool, err := database.Connect(ctx, settings.databaseURL)
+	if err != nil {
+		return err
+	}
+	defer pool.Close()
+
 	server := &http.Server{
-		Addr:              net.JoinHostPort("", port),
-		Handler:           httpapi.NewHandler(logger),
+		Addr:              net.JoinHostPort("", settings.port),
+		Handler:           httpapi.NewHandler(logger, pool),
 		ReadHeaderTimeout: readHeaderTimeout,
 		ReadTimeout:       readTimeout,
 		WriteTimeout:      writeTimeout,
@@ -49,11 +73,11 @@ func run(ctx context.Context, logger *slog.Logger, port string) error {
 
 	serveErr := make(chan error, 1)
 	go func() { serveErr <- server.ListenAndServe() }()
-	logger.Info("api starting", "port", port)
+	logger.Info("api starting", "port", settings.port)
 
 	select {
 	case err := <-serveErr:
-		return fmt.Errorf("serve on port %s: %w", port, err)
+		return fmt.Errorf("serve on port %s: %w", settings.port, err)
 	case <-ctx.Done():
 		stop()
 	}
