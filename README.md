@@ -8,10 +8,11 @@ Turns screenshots and recordings of your ranked Overwatch matches into stats, to
 
 - **API:** Go, standard library only
 - **Web:** React, TypeScript, Vite, TanStack Query
-- **Tests:** Go `testing`, Vitest, React Testing Library
+- **Tests:** Go `testing`, Vitest
 - **Linting and formatting:** golangci-lint, gofmt, ESLint, Prettier
 - **Checks on commit:** Lefthook
-- **Checks on push:** GitHub Actions
+- **Checks on push:** GitHub Actions, with govulncheck, pnpm audit and gitleaks
+- **Package updates:** Dependabot, once a week
 
 ## Run it
 
