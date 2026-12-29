@@ -55,6 +55,7 @@ func run(ctx context.Context, logger *slog.Logger, port string) error {
 	case err := <-serveErr:
 		return fmt.Errorf("serve on port %s: %w", port, err)
 	case <-ctx.Done():
+		stop()
 	}
 
 	shutdownCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), shutdownTimeout)

@@ -1,0 +1,21 @@
+lefthook: web/node_modules/.bin/lefthook
+
+pre-commit:
+  parallel: true
+  jobs:
+    - name: eslint
+      root: web/
+      glob: "*.{ts,tsx,js}"
+      run: pnpm exec eslint {staged_files}
+    - name: prettier
+      root: web/
+      glob: "*.{ts,tsx,js,json,html,scss}"
+      run: pnpm exec prettier --check {staged_files}
+    - name: typecheck
+      root: web/
+      glob: "*.{ts,tsx,json}"
+      run: pnpm typecheck
+    - name: golangci-lint
+      root: server/
+      glob: ["*.go", "*go.mod", "*go.sum", "*.golangci.yml"]
+      run: golangci-lint run
