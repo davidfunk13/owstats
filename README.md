@@ -6,7 +6,7 @@ Turns screenshots and recordings of your ranked Overwatch matches into stats, to
 
 ## Built with
 
-- **API:** Go, standard library only
+- **API:** Go, standard library, pgx for Postgres
 - **Web:** React, TypeScript, Vite, TanStack Query
 - **Database:** Postgres 19, in Docker
 - **Tests:** Go `testing`, Vitest
@@ -25,7 +25,16 @@ Make your own settings file:
 cp .env.example .env
 ```
 
-Open `.env` and pick a database password. Nothing starts until it is set. Git ignores `.env`, so it stays out of the repo.
+Open `.env` and pick two different passwords, using only letters, numbers and dashes:
+
+| Setting | What it is for |
+|---|---|
+| `POSTGRES_PASSWORD` | The database owner, `owstats_owner`. Full control. Used to set up and change the database, never by the API. |
+| `API_DATABASE_PASSWORD` | The API's own login, `owstats_api`. Limited: it cannot create tables or skip the row rules. |
+
+`DATABASE_URL` is the address the API connects to. It fills in the API password by itself, so leave it as it is.
+
+Nothing starts until both passwords are set. Git ignores `.env`, so they stay out of the repo.
 
 Start the database on port 5433:
 
@@ -33,12 +42,13 @@ Start the database on port 5433:
 docker compose up -d --wait
 ```
 
-`docker compose down` stops it and keeps the data. Add `--volumes` to wipe it.
+`docker compose down` stops it and keeps the data. Add `--volumes` to wipe it. The passwords are set when the database is first created, so changing them later needs a wipe.
 
 Start the API on port 8000:
 
 ```sh
 cd server
+set -a; source ../.env; set +a
 go run ./cmd/api
 ```
 
@@ -55,6 +65,8 @@ Open http://localhost:3000. It should say "Server is up".
 ## Check it
 
 `pnpm install` also turns on the commit check, which lints and type-checks the side you changed.
+
+The server tests need the database running and `DATABASE_URL` set, as above.
 
 ```sh
 cd server
