@@ -25,7 +25,7 @@ const (
 )
 
 func main() {
-	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
+	logger := slog.New(slog.NewTextHandler(os.Stdout, nil))
 	port := cmp.Or(os.Getenv("PORT"), defaultPort)
 
 	if err := run(context.Background(), logger, port); err != nil {
