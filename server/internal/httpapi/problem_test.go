@@ -9,6 +9,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"testing/synctest"
 )
 
 func TestUnmatchedRequestsGetAProblem(t *testing.T) {
@@ -66,6 +67,21 @@ func TestCrashIsLoggedAndHidden(t *testing.T) {
 		t.Errorf("log = %q, want it to contain %q", log.String(), crashedIn)
 	}
 	checkProblem(t, response, problem{Title: "Internal Server Error", Status: http.StatusInternalServerError})
+}
+
+func TestStuckRequestIsStopped(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		stuck := func(_ http.ResponseWriter, r *http.Request) error {
+			<-r.Context().Done()
+			return r.Context().Err()
+		}
+		request := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/", nil)
+		response := httptest.NewRecorder()
+
+		handle(slog.New(slog.DiscardHandler), stuck).ServeHTTP(response, request)
+
+		checkProblem(t, response, problem{Title: "Internal Server Error", Status: http.StatusInternalServerError})
+	})
 }
 
 func checkProblem(t *testing.T, response *httptest.ResponseRecorder, want problem) {
