@@ -26,7 +26,7 @@ func TestUnmatchedRequestsGetAProblem(t *testing.T) {
 			request := httptest.NewRequestWithContext(t.Context(), tt.method, tt.path, nil)
 			response := httptest.NewRecorder()
 
-			NewHandler(slog.New(slog.DiscardHandler), fakeDatabase{}).ServeHTTP(response, request)
+			NewHandler(slog.New(slog.DiscardHandler), fakeDatabase{}, nil).ServeHTTP(response, request)
 
 			checkProblem(t, response, tt.want)
 			if got := response.Header().Get("Allow"); got != tt.allow {
@@ -50,6 +50,20 @@ func TestUnexpectedErrorIsLoggedAndHidden(t *testing.T) {
 	}
 	if !strings.Contains(log.String(), cause) {
 		t.Errorf("log = %q, want it to contain %q", log.String(), cause)
+	}
+	checkProblem(t, response, problem{Title: "Internal Server Error", Status: http.StatusInternalServerError})
+}
+
+func TestCrashIsLoggedAndHidden(t *testing.T) {
+	const crashedIn = "listHeroes"
+	var log bytes.Buffer
+	request := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/heroes", nil)
+	response := httptest.NewRecorder()
+
+	NewHandler(slog.New(slog.NewTextHandler(&log, nil)), fakeDatabase{}, nil).ServeHTTP(response, request)
+
+	if !strings.Contains(log.String(), crashedIn) {
+		t.Errorf("log = %q, want it to contain %q", log.String(), crashedIn)
 	}
 	checkProblem(t, response, problem{Title: "Internal Server Error", Status: http.StatusInternalServerError})
 }

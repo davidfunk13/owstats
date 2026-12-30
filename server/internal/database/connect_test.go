@@ -1,28 +1,13 @@
-package database
+package database_test
 
 import (
-	"os"
 	"testing"
 
-	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/davidfunk13/owstats/server/internal/database/databasetest"
 )
 
-func connectAsAPI(t *testing.T) *pgxpool.Pool {
-	t.Helper()
-	url := os.Getenv("DATABASE_URL")
-	if url == "" {
-		t.Fatal("DATABASE_URL is not set, run make test")
-	}
-	pool, err := Connect(t.Context(), url)
-	if err != nil {
-		t.Fatalf("Connect: %v", err)
-	}
-	t.Cleanup(pool.Close)
-	return pool
-}
-
 func TestAPIUserCannotSkipRowRules(t *testing.T) {
-	pool := connectAsAPI(t)
+	pool := databasetest.Connect(t)
 
 	var superuser, bypassesRowRules, createsTables bool
 	const query = `

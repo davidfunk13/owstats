@@ -2,17 +2,26 @@ package httpapi
 
 import (
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
+	"runtime/debug"
 )
 
 type problem struct {
 	Title  string `json:"title"`
 	Status int    `json:"status"`
+	Detail string `json:"detail,omitempty"`
 }
 
 func newProblem(status int) problem {
 	return problem{Title: http.StatusText(status), Status: status}
+}
+
+func badRequest(format string, args ...any) problem {
+	answer := newProblem(http.StatusBadRequest)
+	answer.Detail = fmt.Sprintf(format, args...)
+	return answer
 }
 
 func (p problem) Error() string {
@@ -23,11 +32,13 @@ type handler func(w http.ResponseWriter, r *http.Request) error
 
 func handle(logger *slog.Logger, next handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		err := next(w, r)
+		err := catchPanic(next, w, r)
 		if err == nil {
 			return
 		}
 
+		// Errors are wrapped with %w so this can find our own problem inside them.
+		// With %v only the text survives, and a 400 would turn into a 500.
 		var answer problem
 		if !errors.As(err, &answer) {
 			answer = newProblem(http.StatusInternalServerError)
@@ -42,4 +53,13 @@ func handle(logger *slog.Logger, next handler) http.Handler {
 			logger.ErrorContext(r.Context(), "write problem", "route", r.Pattern, "error", err)
 		}
 	})
+}
+
+func catchPanic(next handler, w http.ResponseWriter, r *http.Request) (err error) {
+	defer func() {
+		if caught := recover(); caught != nil {
+			err = fmt.Errorf("panic: %v\n%s", caught, debug.Stack())
+		}
+	}()
+	return next(w, r)
 }
