@@ -1,11 +1,16 @@
+import "@/App.scss";
+
 import type { FC } from "react";
 
-import ServerStatus from "@/features/health/ServerStatus";
+import PageBoundary from "@/components/PageBoundary";
+import HeroPage from "@/features/heroes/HeroPage";
 
 const App: FC = () => (
-  <main>
+  <main className={"app"}>
     <h1>owstats</h1>
-    <ServerStatus />
+    <PageBoundary>
+      <HeroPage />
+    </PageBoundary>
   </main>
 );
 

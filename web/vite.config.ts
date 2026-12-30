@@ -8,6 +8,7 @@ const WEB_PORT = 3000;
 
 export default defineConfig({
   plugins: [react()],
+  build: { assetsInlineLimit: 0 },
   resolve: { tsconfigPaths: true },
   server: {
     port: WEB_PORT,
