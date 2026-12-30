@@ -9,7 +9,7 @@ Turns screenshots and recordings of your ranked Overwatch matches into stats, to
 - **API:** Go, standard library, pgx for Postgres
 - **Web:** React, TypeScript, Vite, TanStack Query, Zod, Sass
 - **Database:** Postgres 19, in Docker, goose for migrations
-- **Tests:** Go `testing`, Vitest
+- **Tests:** Go `testing`, Vitest, React Testing Library
 - **Linting and formatting:** golangci-lint, gofmt, ESLint, Prettier
 - **Checks on commit:** Lefthook
 - **Checks on push:** GitHub Actions, with govulncheck, pnpm audit and gitleaks
@@ -71,7 +71,7 @@ golangci-lint run
 ```
 
 ```sh
-cd web
+cd ../web
 pnpm check
 pnpm build
 ```
