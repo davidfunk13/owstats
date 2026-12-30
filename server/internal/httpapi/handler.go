@@ -5,11 +5,19 @@ import (
 	"net/http"
 )
 
-func NewHandler(logger *slog.Logger, database pinger) http.Handler {
+func NewHandler(logger *slog.Logger, database pinger, heroes heroStore) http.Handler {
 	mux := http.NewServeMux()
 	mux.Handle("GET /health", handle(logger, showHealth(database)))
+	mux.Handle("GET /heroes", handle(logger, listHeroes(heroes)))
 
-	return withUnmatched(mux, handle(logger, unmatched(mux)))
+	return withoutSniffing(withUnmatched(mux, handle(logger, unmatched(mux))))
+}
+
+func withoutSniffing(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		next.ServeHTTP(w, r)
+	})
 }
 
 func withUnmatched(mux *http.ServeMux, fallback http.Handler) http.Handler {
