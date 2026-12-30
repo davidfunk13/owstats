@@ -44,11 +44,23 @@ func (f filters) text(name string) *string {
 	return &value
 }
 
-func (f filters) oneOf(name string, allowed ...string) (*string, error) {
+func (f filters) oneOf[Choice ~string](name string, allowed ...Choice) (*Choice, error) {
 	value := f.text(name)
-	if value == nil || slices.Contains(allowed, *value) {
-		return value, nil
+	if value == nil {
+		return nil, nil
 	}
-	last := len(allowed) - 1
-	return nil, badRequest("%s must be %s or %s", name, strings.Join(allowed[:last], ", "), allowed[last])
+	choice := Choice(*value)
+	if !slices.Contains(allowed, choice) {
+		return nil, badRequest("%s must be %s", name, joinChoices(allowed))
+	}
+	return &choice, nil
+}
+
+func joinChoices[Choice ~string](choices []Choice) string {
+	names := make([]string, len(choices))
+	for i, choice := range choices {
+		names[i] = string(choice)
+	}
+	last := len(names) - 1
+	return strings.Join(names[:last], ", ") + " or " + names[last]
 }

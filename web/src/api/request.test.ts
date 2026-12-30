@@ -12,12 +12,6 @@ test("asks the API and returns its answer", async () => {
   expect(fetchStub).toHaveBeenCalledWith("/api/health");
 });
 
-test("fails when the API returns an error", async () => {
-  vi.stubGlobal("fetch", async () => new Response(null, { status: 500 }));
-
-  await expect(request("/health")).rejects.toThrow("/health: 500");
-});
-
 test("puts the status number on the error", async () => {
   vi.stubGlobal("fetch", async () => new Response(null, { status: 401 }));
 

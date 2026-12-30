@@ -8,16 +8,24 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
+type Role string
+
+const (
+	RoleTank    Role = "tank"
+	RoleDamage  Role = "damage"
+	RoleSupport Role = "support"
+)
+
 type Hero struct {
 	Name    string
 	Slug    string
-	Role    string
+	Role    Role
 	SubRole string
 	Active  bool
 }
 
 type HeroFilter struct {
-	Role    *string
+	Role    *Role
 	SubRole *string
 }
 

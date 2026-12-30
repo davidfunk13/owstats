@@ -13,11 +13,11 @@ type heroStore interface {
 }
 
 type hero struct {
-	Name    string `json:"name"`
-	Slug    string `json:"slug"`
-	Role    string `json:"role"`
-	SubRole string `json:"subRole"`
-	Active  bool   `json:"active"`
+	Name    string        `json:"name"`
+	Slug    string        `json:"slug"`
+	Role    database.Role `json:"role"`
+	SubRole string        `json:"subRole"`
+	Active  bool          `json:"active"`
 }
 
 func newHero(row database.Hero) hero {
@@ -43,7 +43,7 @@ func readHeroFilter(r *http.Request, store heroStore) (database.HeroFilter, erro
 	if err != nil {
 		return database.HeroFilter{}, err
 	}
-	role, err := given.oneOf("role", "tank", "damage", "support")
+	role, err := given.oneOf("role", database.RoleTank, database.RoleDamage, database.RoleSupport)
 	if err != nil {
 		return database.HeroFilter{}, err
 	}
