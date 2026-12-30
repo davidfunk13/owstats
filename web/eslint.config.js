@@ -21,6 +21,8 @@ const parentPath = "/(^|\\u002F)\\.\\.(\\u002F|$)/";
 const component =
   ':matches(VariableDeclaration, ExportNamedDeclaration):has(VariableDeclarator > Identifier.id > TSTypeAnnotation > TSTypeReference[typeName.name="FC"])';
 
+const listStep = "/^(map|filter|flatMap|reduce|sort|toSorted)$/";
+
 const syntaxRules = [
   { selector: "IfStatement[alternate]", message: "Return early." },
   {
@@ -32,6 +34,10 @@ const syntaxRules = [
     message: "Use a const with a named type.",
   },
   { selector: "TSEnumDeclaration", message: "Use an as const object." },
+  {
+    selector: "MemberExpression[object.type='AwaitExpression']",
+    message: "Await into a const first, then read from it.",
+  },
   {
     selector: ":matches(ClassDeclaration, ClassExpression):not([superClass.name=/Error$/])",
     message: "Use functions. Classes are only for custom errors.",
@@ -96,6 +102,28 @@ const syntaxRules = [
     selector:
       'JSXAttribute[name.name="key"] :not(MemberExpression) > Identifier[name=/^(i|idx|index|.+Index)$/]',
     message: "Use something that never changes, like an id.",
+  },
+  {
+    selector:
+      "ObjectExpression:has(> Property[key.name='queryFn']):not(:has(> Property[key.name='staleTime']))",
+    message: "Decide how long this stays fresh: set staleTime.",
+  },
+  {
+    selector: `${component} CallExpression[callee.property.name=${listStep}] > MemberExpression > CallExpression[callee.property.name=${listStep}]`,
+    message: "No chains in a component. Name the result or move it to its own function.",
+  },
+  {
+    selector:
+      ":matches(VariableDeclarator, CallExpression[callee.property.name='each']) > ArrayExpression > ArrayExpression:has(> Literal[raw=/^[\"']/])",
+    message: "Use objects with names, not bare lists.",
+  },
+  {
+    selector: ":not(VariableDeclarator, Property) > Literal[regex]",
+    message: "Give the pattern a name that says what it finds.",
+  },
+  {
+    selector: "JSXAttribute > JSXExpressionContainer > :function",
+    message: "Name the function above and pass it: onClick={handleClick}.",
   },
   { selector: "JSXAttribute[value=null]", message: "Say it in full: isOpen={true}." },
   { selector: "JSXAttribute > Literal.value", message: 'Wrap it in braces: title={"Hi"}.' },
@@ -172,6 +200,7 @@ export default defineConfig(
       "@typescript-eslint/no-unsafe-member-access": "error",
       "@typescript-eslint/no-unsafe-return": "error",
       "@typescript-eslint/no-floating-promises": "error",
+      "@typescript-eslint/no-unnecessary-condition": "error",
     },
   },
 );
