@@ -2,12 +2,12 @@
 
 Turns screenshots and recordings of your ranked Overwatch matches into stats, to help you see why you are losing. You add the files after you play. Nothing runs during a match.
 
-**Status: early development.** The web page and API run and talk to each other. No features yet.
+**Status: early development.**
 
 ## Built with
 
 - **API:** Go, standard library, pgx for Postgres
-- **Web:** React, TypeScript, Vite, TanStack Query
+- **Web:** React, TypeScript, Vite, TanStack Query, Zod, Sass
 - **Database:** Postgres 19, in Docker, goose for migrations
 - **Tests:** Go `testing`, Vitest
 - **Linting and formatting:** golangci-lint, gofmt, ESLint, Prettier
@@ -19,22 +19,16 @@ Turns screenshots and recordings of your ranked Overwatch matches into stats, to
 
 You need Go 1.27, Node 24, pnpm, golangci-lint and Docker.
 
-Make your own settings file:
-
 ```sh
 cp .env.example .env
 ```
 
-Open `.env` and pick two different passwords, using only letters, numbers and dashes:
+Set two different passwords in `.env`. They end up in a URL, so stick to letters, numbers and dashes.
 
-| Setting | What it is for |
+| Setting | Used by |
 |---|---|
-| `POSTGRES_PASSWORD` | The database owner, `owstats_owner`. Full control. Used to set up and change the database, never by the API. |
-| `API_DATABASE_PASSWORD` | The API's own login, `owstats_api`. Limited: it cannot create tables or skip the row rules. |
-
-The two addresses below them fill in the passwords by themselves, so leave them as they are. The API is only given `DATABASE_URL`, and the migrations only `OWNER_DATABASE_URL`.
-
-Nothing starts until both passwords are set. Git ignores `.env`, so they stay out of the repo.
+| `POSTGRES_PASSWORD` | `owstats_owner`, the database owner that runs migrations |
+| `API_DATABASE_PASSWORD` | `owstats_api`, the API's database user |
 
 Start the database and create the tables:
 
@@ -53,22 +47,22 @@ make api
 make web
 ```
 
-Open http://localhost:3000. It should say "Server is up".
+Open http://localhost:3000.
 
 | Command | What it does |
 |---|---|
 | `make database` | Starts Postgres on port 5433 |
-| `make migrate` | Runs the new files in `server/internal/migrations` |
-| `make rollback` | Undoes the last one |
+| `make migrate` | Runs new migrations |
+| `make rollback` | Undoes the last migration |
 | `make api` | Starts the API on port 8000 |
 | `make web` | Installs packages and starts the page on port 3000 |
-| `make test` | Runs the server tests. The database must be running with its tables |
+| `make test` | Runs the server tests |
 
 `docker compose down` stops the database and keeps the data. Add `--volumes` to wipe it. The passwords are set when the database is first created, so changing them later needs a wipe.
 
-## Check it
+## Test and lint
 
-`pnpm install` also turns on the commit check, which lints and type-checks the side you changed.
+The server tests need the database running and migrated.
 
 ```sh
 make test
@@ -82,15 +76,12 @@ pnpm check
 pnpm build
 ```
 
-## Progress
+## Planned
 
-- [x] API with a health check that covers the database
-- [x] Web page that shows whether the API is up
-- [x] API connected to a database
-- [ ] Sign in with an email link
-- [ ] Game profiles
-- [ ] Read stats from screenshots
-- [ ] Read stats from recordings
-- [ ] Trends across matches
+- Sign in with an email link
+- Game profiles
+- Stats from screenshots
+- Stats from recordings
+- Trends across matches
 
 Not affiliated with or endorsed by Blizzard Entertainment.
