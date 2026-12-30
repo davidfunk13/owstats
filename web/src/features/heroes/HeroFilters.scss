@@ -1,0 +1,16 @@
+.hero-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+
+  input,
+  button {
+    padding: 0.5rem 0.75rem;
+    font: inherit;
+  }
+
+  [aria-pressed="true"] {
+    font-weight: bold;
+    text-decoration: underline;
+  }
+}
