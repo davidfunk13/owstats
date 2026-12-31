@@ -21,5 +21,6 @@ web:
 	cd web && pnpm install && pnpm dev
 
 test: export DATABASE_URL := $(DATABASE_URL)
+test: export OWNER_DATABASE_URL := $(OWNER_DATABASE_URL)
 test:
 	cd server && go test -race -count=1 ./...
