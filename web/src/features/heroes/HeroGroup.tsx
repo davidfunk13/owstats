@@ -2,6 +2,7 @@ import "@/features/heroes/HeroGroup.scss";
 
 import type { FC } from "react";
 
+import Picture from "@/components/Picture";
 import heroPicture from "@/features/heroes/heroPicture";
 import roleNames, { type Role } from "@/features/heroes/roles";
 import type { Heroes } from "@/features/heroes/useHeroes";
@@ -21,7 +22,7 @@ const HeroGroup: FC<HeroGroupProps> = ({ role, heroes }) => {
       <ul className={"hero-group__list"}>
         {heroesInRole.map((hero) => (
           <li key={hero.slug} className={"hero-group__hero"}>
-            <img src={heroPicture(hero)} alt={""} width={64} height={64} />
+            <Picture files={heroPicture(hero)} alt={""} width={64} height={64} />
             {hero.name}
           </li>
         ))}
