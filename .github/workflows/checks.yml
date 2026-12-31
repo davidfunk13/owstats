@@ -23,6 +23,7 @@ jobs:
         with:
           version: v2.16.0
           working-directory: server
+          skip-cache: true
       - run: go mod tidy -diff
       - run: sed "s/PASSWORD=$/PASSWORD=$(openssl rand -hex 16)/" .env.example > .env
         working-directory: .

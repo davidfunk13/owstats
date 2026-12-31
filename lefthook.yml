@@ -18,4 +18,4 @@ pre-commit:
     - name: golangci-lint
       root: server/
       glob: ["*.go", "*go.mod", "*go.sum", "*.golangci.yml"]
-      run: golangci-lint run
+      run: golangci-lint cache clean && golangci-lint run
