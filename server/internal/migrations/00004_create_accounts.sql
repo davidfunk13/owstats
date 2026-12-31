@@ -15,9 +15,11 @@ CREATE TABLE game_profiles (
         CHECK (name COLLATE pg_c_utf8 ~ '^[[:alpha:]][[:alnum:]]{2,11}$'),
     battletag text
         CHECK (battletag COLLATE pg_c_utf8 ~ '^[[:alpha:]][[:alnum:]]{2,11}#[0-9]{4,15}$'),
-    created_at timestamptz NOT NULL DEFAULT now(),
-    UNIQUE (account_id, name)
+    created_at timestamptz NOT NULL DEFAULT now()
 );
+
+CREATE UNIQUE INDEX game_profiles_name_key
+    ON game_profiles (account_id, lower(name COLLATE pg_c_utf8));
 
 ALTER TABLE game_profiles ENABLE ROW LEVEL SECURITY;
 
