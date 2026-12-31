@@ -27,7 +27,7 @@ Set two different passwords in `.env`. They end up in a URL, so stick to letters
 
 | Setting | Used by |
 |---|---|
-| `POSTGRES_PASSWORD` | `owstats_owner`, the database owner that runs migrations |
+| `POSTGRES_PASSWORD` | `owstats_owner`, the database owner, used by migrations and tests |
 | `API_DATABASE_PASSWORD` | `owstats_api`, the API's database user |
 
 Start the database and create the tables:
