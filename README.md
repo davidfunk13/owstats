@@ -54,7 +54,7 @@ Open http://localhost:3000.
 | `make database` | Starts Postgres on port 5433 |
 | `make migrate` | Runs new migrations |
 | `make rollback` | Undoes the last migration |
-| `make api` | Starts the API on port 8000 |
+| `make api` | Starts the database and the API on port 8000 |
 | `make web` | Installs packages and starts the page on port 3000 |
 | `make test` | Runs the server tests |
 

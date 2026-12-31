@@ -14,7 +14,7 @@ rollback:
 	cd server && go run ./cmd/migrate down
 
 api: export DATABASE_URL := $(DATABASE_URL)
-api:
+api: database
 	cd server && go run ./cmd/api
 
 web:
