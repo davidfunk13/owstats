@@ -5,6 +5,7 @@ go 1.27.5
 require (
 	github.com/jackc/pgx/v5 v5.14.1
 	github.com/pressly/goose/v3 v3.30.2
+	github.com/quasilyte/go-ruleguard/dsl v0.3.23
 )
 
 require (
